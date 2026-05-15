@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบห้องเช่า</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600&family=Noto+Sans+Lao:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f5f6fa;--surface:#fff;--surface2:#f0f2f7;
+      --border:#e2e6f0;--border2:#c8cfe0;
+      --text:#1a1d2e;--text2:#5a6080;--text3:#9aa0b8;
+      --blue:#1a5fa8;--blue-bg:#e6f1fb;--blue-dark:#0c3d6e;
+      --green:#0f6e56;--green-bg:#e1f5ee;
+      --red:#a32d2d;--red-bg:#fdf0f0;
+      --amber:#854f0b;--amber-bg:#fef3e2;
+      --radius:10px;--radius-lg:14px;
+    }
+    body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+    body.lang-lo{font-family:'Noto Sans Lao',sans-serif}
+    body.lang-en{font-family:'Sarabun',sans-serif}
+    input,select,textarea{font-family:inherit;font-size:14px}
+    button{font-family:inherit;cursor:pointer}
+    .hidden{display:none!important}
+
+    /* NAV */
+    .nav{background:var(--surface);border-bottom:1px solid var(--border);min-height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 1rem;position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:6px}
+    .nav-brand{display:flex;align-items:center;gap:8px}
+    .nav-logo{width:34px;height:34px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .nav-logo i{font-size:18px;color:#fff}
+    .nav-logo.amber{background:var(--amber)}
+    .nav-title{font-size:15px;font-weight:600;color:var(--text)}
+    .nav-right{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 0}
+    .pill{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600}
+    .pill-blue{background:var(--blue-bg);color:var(--blue-dark)}
+    .pill-amber{background:var(--amber-bg);color:var(--amber)}
+    .btn-nav{border:1px solid var(--border2);background:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:500;color:var(--text2);display:flex;align-items:center;gap:4px;white-space:nowrap}
+    .btn-nav:hover,.btn-nav:active{background:var(--bg)}
+
+    /* LANG */
+    .lang-select{border:1px solid var(--border2);background:var(--surface);border-radius:8px;padding:6px 8px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer}
+    .lang-select:focus{outline:none;border-color:var(--blue)}
+
+    /* LOGIN */
+    .login-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);padding:1rem}
+    .login-top{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;justify-content:flex-end;padding:0 1rem;gap:8px;background:var(--surface);border-bottom:1px solid var(--border);z-index:50}
+    .login-logo{width:64px;height:64px;background:var(--blue);border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;box-shadow:0 4px 16px rgba(26,95,168,.25)}
+    .login-logo i{font-size:32px;color:#fff}
+    .login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;width:100%;max-width:400px;margin-top:52px}
+    .login-h{font-size:20px;font-weight:600;margin-bottom:4px}
+    .login-sub{font-size:13px;color:var(--text2);margin-bottom:1.25rem}
+
+    /* FORM */
+    .fg{margin-bottom:1rem}
+    .fg label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:5px}
+    .fg input,.fg select{width:100%;padding:11px 12px;border:1px solid var(--border2);border-radius:8px;color:var(--text);background:var(--surface);transition:.2s;-webkit-appearance:none}
+    .fg input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,95,168,.12)}
+    .pw-wrap{position:relative}
+    .pw-wrap input{padding-right:44px}
+    .pw-eye{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);font-size:20px;padding:0;line-height:1;min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center}
+    .err{font-size:12px;color:var(--red);margin-top:5px;display:none;align-items:center;gap:4px}
+    .err.show{display:flex}
+    .btn-login{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px;transition:.15s;min-height:48px}
+    .btn-login:active{background:var(--blue-dark)}
+    .hint-box{margin-top:1.25rem;background:var(--bg);border-radius:9px;padding:12px;border:1px solid var(--border)}
+    .hint-box p{font-size:12px;color:var(--text2);line-height:1.9}
+    .hint-box code{background:var(--surface);border:1px solid var(--border);padding:1px 6px;border-radius:5px;font-size:12px;color:var(--blue-dark);font-weight:600}
+
+    /* LAYOUT */
+    .page{min-height:calc(100vh - 58px)}
+    .wrap{max-width:780px;margin:0 auto;padding:1rem}
+    .sec-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.5px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem}
+    .card+.card{margin-top:10px}
+
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:.875rem .75rem}
+    .stat-lbl{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+    .stat-val{font-size:20px;font-weight:700;color:var(--text)}
+    .stat-val.red{color:var(--red)}.stat-val.green{color:var(--green)}.stat-val.blue{color:var(--blue)}
+
+    /* BILL */
+    .bill-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;margin-bottom:10px}
+    .bill-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+    .bill-month{font-size:15px;font-weight:600}
+    .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+    .b-paid{background:var(--green-bg);color:var(--green)}
+    .b-unpaid{background:var(--red-bg);color:var(--red)}
+    .b-pending{background:var(--amber-bg);color:var(--amber)}
+    .bill-rows{border-top:1px solid var(--border);padding-top:10px}
+    .brow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--text2)}
+    .brow span:last-child{font-weight:600;color:var(--text)}
+    .brow.fine span:last-child{color:var(--red)}
+    .btotal{display:flex;justify-content:space-between;font-size:15px;font-weight:700;border-top:1px dashed var(--border2);padding-top:10px;margin-top:6px}
+    .btotal span:last-child{color:var(--blue)}
+    .bill-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:10px;border:1px solid var(--border)}
+
+    /* BTNS */
+    .btn-pay{width:100%;margin-top:10px;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px}
+    .btn-pay:active{background:var(--blue-dark)}
+    .btn-paid{width:100%;margin-top:10px;padding:11px;background:var(--bg);color:var(--text3);border:1px solid var(--border);border-radius:9px;font-size:13px;font-weight:500;text-align:center}
+    .btn-pending{width:100%;margin-top:10px;padding:11px;background:var(--amber-bg);color:var(--amber);border:1px solid #f5c76e;border-radius:9px;font-size:13px;font-weight:600;text-align:center}
+    .btn-add{padding:11px 18px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+    .btn-add:active{background:var(--blue-dark)}
+
+    /* TABS — scrollable on mobile */
+    .tabs{display:flex;gap:3px;background:var(--surface2);border-radius:10px;padding:3px;margin-bottom:1.25rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{flex:0 0 auto;padding:8px 10px;border:none;background:none;border-radius:8px;font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-height:36px}
+    .tab.on{background:var(--surface);color:var(--blue);border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+    /* ROOM ROWS */
+    .room-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 1rem;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+    .room-name{font-size:14px;font-weight:600}
+    .room-info{font-size:12px;color:var(--text2);margin-top:2px}
+    .btn-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .bsm{padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--border2);background:var(--surface);color:var(--text);min-height:36px}
+    .bsm.ok{border-color:#5DCAA5;color:var(--green)}.bsm.ok:active{background:var(--green-bg)}
+    .bsm.no{border-color:#F09595;color:var(--red)}.bsm.no:active{background:var(--red-bg)}
+    .bsm.warn{border-color:#EF9F27;color:var(--amber)}.bsm.warn:active{background:var(--amber-bg)}
+
+    /* FORMS */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .form-grid .full{grid-column:1/-1}
+    .form-group{margin-bottom:0}
+    .form-group label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
+    .form-group input,.form-group select{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:8px;color:var(--text);background:var(--surface);-webkit-appearance:none;min-height:42px}
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:var(--blue)}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:200}
+    .modal-box{background:var(--surface);border-radius:var(--radius-lg) var(--radius-lg) 0 0;padding:1.5rem 1.25rem 2rem;width:100%;max-width:480px;border:1px solid var(--border);max-height:92vh;overflow-y:auto}
+    .modal-t{font-size:16px;font-weight:700;margin-bottom:6px}
+    .modal-s{font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.6}
+    .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+    .btn-cancel{padding:10px 18px;border:1px solid var(--border2);background:none;border-radius:8px;font-size:13px;font-weight:600;color:var(--text2);min-height:44px}
+    .btn-ok{padding:10px 18px;border:none;background:var(--blue);color:#fff;border-radius:8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px;min-height:44px}
+    .btn-ok:active{background:var(--blue-dark)}
+    .btn-ok.green{background:var(--green)}.btn-ok.green:active{background:#085041}
+    .btn-ok.red{background:var(--red)}.btn-ok.red:active{background:#791f1f}
+
+    /* QR */
+    .qr-box{text-align:center;padding:.5rem 0}
+    .qr-img{width:200px;height:200px;margin:0 auto 1rem;display:block;border-radius:12px;border:1px solid var(--border)}
+    .qr-bank{font-size:13px;color:var(--text2);margin-bottom:4px}
+    .qr-amount{font-size:26px;font-weight:700;color:var(--blue);margin-bottom:4px}
+    .qr-name{font-size:13px;color:var(--text2)}
+    .qr-note{font-size:12px;color:var(--text3);margin-top:10px;background:var(--bg);border-radius:8px;padding:10px 12px;text-align:left;line-height:1.8}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);background:#1a1d2e;color:#fff;padding:10px 1.25rem;border-radius:10px;font-size:13px;font-weight:600;z-index:999;opacity:0;pointer-events:none;transition:opacity .3s;max-width:88vw;text-align:center;display:flex;align-items:center;gap:7px}
+    .toast.show{opacity:1}
+    .toast.success{background:var(--green)}.toast.warn{background:var(--amber)}.toast.err{background:var(--red)}
+
+    /* HISTORY TABLE — scrollable */
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .history-table{width:100%;border-collapse:collapse;font-size:12px;min-width:440px}
+    .history-table th{background:var(--bg);padding:8px 10px;text-align:left;font-weight:600;color:var(--text2);font-size:11px;border-bottom:1px solid var(--border)}
+    .history-table td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+    .history-table tr:last-child td{border-bottom:none}
+
+    /* NOTICE */
+    .notice{padding:10px 12px;border-radius:8px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;margin-bottom:1rem}
+    .notice-info{background:var(--blue-bg);color:var(--blue-dark);border:1px solid #b5d4f4}
+    .notice-warn{background:var(--amber-bg);color:var(--amber);border:1px solid #FAC775}
+
+    /* IMAGE UPLOAD */
+    .img-upload-label{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed var(--border2);border-radius:10px;padding:1.25rem;cursor:pointer;color:var(--text2);font-size:13px;gap:6px;text-align:center}
+    .img-upload-label:active{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+    .img-upload-label i{font-size:26px}
+    .img-preview{width:100%;max-height:180px;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-top:8px;display:none}
+
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+    .slip-thumb{width:100%;max-height:160px;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-top:8px;cursor:pointer}
+
+    /* MOBILE RESPONSIVE */
+    @media(max-width:480px){
+      .stats-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+      .stat-val{font-size:16px}
+      .stat-lbl{font-size:10px}
+      .form-grid{grid-template-columns:1fr}
+      .form-grid .full{grid-column:1}
+      .nav-title{font-size:14px}
+      .bill-month{font-size:14px}
+      .wrap{padding:.75rem}
+      .card{padding:.875rem}
+      .qr-img{width:170px;height:170px}
+      .modal-actions{flex-direction:column-reverse}
+      .modal-actions .btn-cancel,
+      .modal-actions .btn-ok{width:100%;justify-content:center}
+      .btn-row{width:100%;justify-content:flex-end}
+    }
+    @media print{.nav,.tabs,.btn-pay,.btn-nav,.login-top{display:none!important}}
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal-box">
+    <div class="modal-t" id="modal-title"></div>
+    <div class="modal-s" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="pg-login">
+  <!-- Top bar บน login มีแค่เปลี่ยนภาษา -->
+  <div class="login-top">
+    <select class="lang-select" id="lang-select-login" onchange="changeLang(this.value)">
+      <option value="th">🇹🇭 ไทย</option>
+      <option value="lo">🇱🇦 ລາວ</option>
+      <option value="en">🇺🇸 English</option>
+    </select>
+  </div>
+  <div class="login-wrap">
+    <div class="login-logo"><i class="ti ti-building"></i></div>
+    <div class="login-card">
+      <div class="login-h" data-i18n="login_title">ห้องเช่า PP</div>
+      <div class="login-sub" data-i18n="login_sub">ใส่หมายเลขห้องและรหัสผ่านเพื่อเข้าสู่ระบบ</div>
+      <div class="fg">
+        <label data-i18n="room_number">หมายเลขห้อง</label>
+        <input id="l-room" type="text" autocomplete="off">
+      </div>
+      <div class="fg">
+        <label data-i18n="password">รหัสผ่าน</label>
+        <div class="pw-wrap">
+          <input id="l-pw" type="password">
+          <button class="pw-eye" onclick="togglePw()" aria-label="แสดง/ซ่อน"><i class="ti ti-eye" id="eye-ic"></i></button>
+        </div>
+        <div class="err" id="l-err"><i class="ti ti-alert-circle"></i> <span data-i18n="wrong_pw">หมายเลขห้องหรือรหัสผ่านไม่ถูกต้อง</span></div>
+      </div>
+      <button class="btn-login" onclick="doLogin()"><i class="ti ti-login"></i> <span data-i18n="login_btn">เข้าสู่ระบบ</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TENANT ===== -->
+<div id="pg-tenant" class="hidden">
+  <div class="nav">
+    <div class="nav-brand">
+      <div class="nav-logo"><i class="ti ti-building"></i></div>
+      <span class="nav-title" data-i18n="system_name">ห้องเช่า PP</span>
+    </div>
+    <div class="nav-right">
+      <span class="pill pill-blue" id="t-badge"></span>
+      <select class="lang-select" onchange="changeLang(this.value)" id="lang-t">
+        <option value="th">🇹🇭 ไทย</option>
+        <option value="lo">🇱🇦 ລາວ</option>
+        <option value="en">🇺🇸 EN</option>
+      </select>
+      <button class="btn-nav" onclick="openChangePw()"><i class="ti ti-key"></i> <span data-i18n="change_pw">เปลี่ยนรหัสผ่าน</span></button>
+      <button class="btn-nav" onclick="doLogout()"><i class="ti ti-logout"></i> <span data-i18n="logout">ออก</span></button>
+    </div>
+  </div>
+  <div class="page wrap" id="t-content"></div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div id="pg-admin" class="hidden">
+  <div class="nav">
+    <div class="nav-brand">
+      <div class="nav-logo amber"><i class="ti ti-shield-check"></i></div>
+      <span class="nav-title" data-i18n="admin_panel">แผงควบคุม Admin</span>
+    </div>
+    <div class="nav-right">
+      <span class="pill pill-amber" data-i18n="admin">Admin</span>
+      <select class="lang-select" onchange="changeLang(this.value)" id="lang-a">
+        <option value="th">🇹🇭 ไทย</option>
+        <option value="lo">🇱🇦 ລາວ</option>
+        <option value="en">🇺🇸 EN</option>
+      </select>
+      <button class="btn-nav" onclick="openChangePw()"><i class="ti ti-key"></i> <span data-i18n="change_pw">เปลี่ยนรหัสผ่าน</span></button>
+      <button class="btn-nav" onclick="doLogout()"><i class="ti ti-logout"></i> <span data-i18n="logout">ออก</span></button>
+    </div>
+  </div>
+  <div class="page wrap">
+    <div class="tabs">
+      <button class="tab on" id="atb-0" onclick="aTab(0)"><i class="ti ti-layout-dashboard"></i> <span data-i18n="tab_overview">ภาพรวม</span></button>
+      <button class="tab"    id="atb-1" onclick="aTab(1)"><i class="ti ti-building-community"></i> <span data-i18n="tab_rooms">จัดการห้อง</span></button>
+      <button class="tab"    id="atb-2" onclick="aTab(2)"><i class="ti ti-file-invoice"></i> <span data-i18n="tab_bills">จัดการบิล</span></button>
+      <button class="tab"    id="atb-3" onclick="aTab(3)"><i class="ti ti-clipboard-check"></i> <span data-i18n="tab_approve">ตรวจสอบ</span> <span id="a-badge-count" class="hidden" style="background:#a32d2d;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:2px"></span></button>
+      <button class="tab"    id="atb-4" onclick="aTab(4)"><i class="ti ti-history"></i> <span data-i18n="tab_history">ประวัติ</span></button>
+    </div>
+    <div id="a-tab-0"></div>
+    <div id="a-tab-1" class="hidden"></div>
+    <div id="a-tab-2" class="hidden"></div>
+    <div id="a-tab-3" class="hidden"></div>
+    <div id="a-tab-4" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+/* ===== I18N ===== */
+const LANGS = {
+  th: {
+    login_title:'ห้องเช่า PP', login_sub:'ใส่หมายเลขห้องและรหัสผ่านเพื่อเข้าสู่ระบบ',
+    room_number:'หมายเลขห้อง', password:'รหัสผ่าน', login_btn:'เข้าสู่ระบบ',
+    wrong_pw:'หมายเลขห้องหรือรหัสผ่านไม่ถูกต้อง', tenant:'ผู้เช่า', admin:'Admin',
+     system_name:'ห้องเช่า PP', admin_panel:'แผงควบคุม Admin',
+    change_pw:'เปลี่ยนรหัสผ่าน', logout:'ออก',
+    tab_overview:'ภาพรวม', tab_rooms:'จัดการห้อง', tab_bills:'จัดการบิล',
+    tab_approve:'ตรวจสอบ', tab_history:'ประวัติ',
+    monthly_bills:'บิลรายเดือน', no_bills:'ยังไม่มีบิล',
+    outstanding:'ค้างชำระ', pending:'รอตรวจสอบ', paid:'ชำระแล้ว',
+    rent:'ค่าเช่าห้อง', electric:'ค่าไฟฟ้า', water:'ค่าน้ำ', trash:'ค่าขยะ', fine:'ค่าปรับ',
+    total:'รวมทั้งหมด', pay_btn:'ชำระเงิน', waiting:'รอแอดมินตรวจสอบ', paid_on:'ชำระเงินแล้ว',
+    confirm_pay:'ยืนยันชำระเงิน', confirm:'ยืนยันโอนแล้ว', cancel:'ยกเลิก',
+    bank:'ธนาคาร', account_no:'เลขบัญชี', acc_name:'ชื่อบัญชี',
+    status_paid:'ชำระแล้ว', status_unpaid:'ค้างชำระ', status_pending:'รอตรวจสอบ',
+    approve:'อนุมัติ', reject:'ปฏิเสธ', close:'ปิด',
+    save:'บันทึก', delete:'ลบ', edit:'แก้ไข', add:'เพิ่ม',
+    old_pw:'รหัสผ่านเดิม', new_pw:'รหัสผ่านใหม่', confirm_pw:'ยืนยันรหัสผ่านใหม่',
+    pw_changed:'เปลี่ยนรหัสผ่านสำเร็จ',
+    total_rooms:'ห้องทั้งหมด', occupied:'มีผู้เช่า', waiting_check:'รอตรวจสอบ',
+    total_income:'รายรับรวม', total_unpaid:'ค้างชำระ', bills_paid:'บิลชำระแล้ว',
+    overdue_rooms:'ห้องที่ค้างชำระ', no_overdue:'ไม่มีห้องค้างชำระ',
+    bank_settings:'ตั้งค่าบัญชีธนาคาร', bank_name:'ชื่อธนาคาร', promptpay:'เลขบัญชี / PromptPay',
+    bill_image:'รูปประกอบบิล', upload_img:'คลิกเพื่ออัปโหลดรูป',
+    month_year:'เดือน/ปี', elec_baht:'ค่าไฟ (₭)', water_baht:'ค่าน้ำ (₭)', fine_baht:'ค่าปรับ (₭)',
+    rent_baht:'ค่าเช่า (₭)', trash_baht:'ค่าขยะ (₭)',
+    issue_bill:'ออกบิล', all_bills:'บิลทั้งหมด', items:'รายการ',
+    mark_paid:'ทำเครื่องหมายชำระแล้ว', confirm_mark:'ยืนยันว่าห้อง', confirm_mark2:'ชำระเงินแล้ว',
+    history_title:'ประวัติการชำระเงิน', no_history:'ยังไม่มีประวัติ',
+    room:'ห้อง', date:'วันที่ชำระ', amount:'จำนวนเงิน', tenant_col:'ผู้เช่า', month_col:'เดือน', status_col:'สถานะ',
+    add_room:'เพิ่มห้องใหม่', room_list:'รายชื่อห้องทั้งหมด',
+    room_no:'หมายเลขห้อง', tenant_name:'ชื่อผู้เช่า', room_pw:'รหัสผ่านห้อง',
+    rent_month:'ค่าเช่า (₭/เดือน)', trash_month:'ค่าขยะ (₭/เดือน)',
+    has_tenant:'มีผู้เช่า', vacant:'ว่าง', no_tenant:'ไม่มีผู้เช่า',
+    confirm_del_room:'ต้องการลบห้องนี้ออกจากระบบ? ข้อมูลบิลทั้งหมดจะหายไป',
+    confirm_del_bill:'ลบบิลนี้?', no_pending:'ไม่มีรายการรอตรวจสอบ',
+    pending_count:'รายการรอตรวจสอบ', items_overdue:'บิล ค้างชำระ',
+    qr_scan:'สแกน QR เพื่อชำระเงิน',
+  },
+  lo: {
+    login_title:'ຫ້ອງເຊົ່າ PP', login_sub:'ໃສ່ເລກຫ້ອງ ແລະ ລະຫັດຜ່ານເພື່ອເຂົ້າສູ່ລະບົບ',
+    room_number:'ເລກຫ້ອງ', password:'ລະຫັດຜ່ານ', login_btn:'ເຂົ້າສູ່ລະບົບ',
+    wrong_pw:'ເລກຫ້ອງ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', tenant:'ຜູ້ເຊົ່າ', admin:'Admin',
+     system_name:'ຫ້ອງເຊົ່າ PP', admin_panel:'ໜ້າຄວບຄຸມ Admin',
+    change_pw:'ປຽນລະຫັດຜ່ານ', logout:'ອອກ',
+    tab_overview:'ພາບລວມ', tab_rooms:'ຈັດການຫ້ອງ', tab_bills:'ຈັດການບິນ',
+    tab_approve:'ກວດສອບ', tab_history:'ປະຫວັດ',
+    monthly_bills:'ບິນລາຍເດືອນ', no_bills:'ຍັງບໍ່ມີບິນ',
+    outstanding:'ຄ້າງຊຳລະ', pending:'ລໍຖ້າກວດສອບ', paid:'ຊຳລະແລ້ວ',
+    rent:'ຄ່າເຊົ່າຫ້ອງ', electric:'ຄ່າໄຟຟ້າ', water:'ຄ່ານ້ຳ', trash:'ຄ່າຂີ້ເຫຍື້ອ', fine:'ຄ່າປັບ',
+    total:'ລວມທັງໝົດ', pay_btn:'ຊຳລະເງິນ', waiting:'ລໍຜູ້ດູແລກວດສອບ', paid_on:'ຊຳລະແລ້ວ',
+    confirm_pay:'ຢືນຢັນການຊຳລະ', confirm:'ຢືນຢັນໂອນແລ້ວ', cancel:'ຍົກເລີກ',
+    bank:'ທະນາຄານ', account_no:'ເລກບັນຊີ', acc_name:'ຊື່ບັນຊີ',
+    status_paid:'ຊຳລະແລ້ວ', status_unpaid:'ຄ້າງຊຳລະ', status_pending:'ລໍຖ້າ',
+    approve:'ອານຸມັດ', reject:'ປະຕິເສດ', close:'ປິດ',
+    save:'ບັນທຶກ', delete:'ລຶບ', edit:'ແກ້ໄຂ', add:'ເພີ່ມ',
+    old_pw:'ລະຫັດຜ່ານເກົ່າ', new_pw:'ລະຫັດຜ່ານໃໝ່', confirm_pw:'ຢືນຢັນລະຫັດຜ່ານໃໝ່',
+    pw_changed:'ປ່ຽນລະຫັດຜ່ານສຳເລັດ',
+    total_rooms:'ຫ້ອງທັງໝົດ', occupied:'ມີຜູ້ເຊົ່າ', waiting_check:'ລໍຖ້າ',
+    total_income:'ລາຍຮັບລວມ', total_unpaid:'ຄ້າງຊຳລະ', bills_paid:'ບິນຊຳລະແລ້ວ',
+    overdue_rooms:'ຫ້ອງຄ້າງຊຳລະ', no_overdue:'ບໍ່ມີຫ້ອງຄ້າງຊຳລະ',
+    bank_settings:'ຕັ້ງຄ່າບັນຊີທະນາຄານ', bank_name:'ຊື່ທະນາຄານ', promptpay:'ເລກບັນຊີ',
+    bill_image:'ຮູບປະກອບບິນ', upload_img:'ຄລິກເພື່ອອັບໂຫລດຮູບ',
+    month_year:'ເດືອນ/ປີ', elec_baht:'ຄ່າໄຟ (ກີບ)', water_baht:'ຄ່ານ້ຳ (ກີບ)', fine_baht:'ຄ່າປັບ (ກີບ)',
+    issue_bill:'ອອກບິນ', all_bills:'ບິນທັງໝົດ', items:'ລາຍການ',
+    mark_paid:'ໝາຍວ່າຊຳລະແລ້ວ', confirm_mark:'ຢືນຢັນວ່າຫ້ອງ', confirm_mark2:'ຊຳລະແລ້ວ',
+    history_title:'ປະຫວັດການຊຳລະ', no_history:'ຍັງບໍ່ມີປະຫວັດ',
+    room:'ຫ້ອງ', date:'ວັນທີຊຳລະ', amount:'ຈຳນວນເງິນ', tenant_col:'ຜູ້ເຊົ່າ', month_col:'ເດືອນ', status_col:'ສະຖານະ',
+    add_room:'ເພີ່ມຫ້ອງໃໝ່', room_list:'ລາຍຊື່ຫ້ອງທັງໝົດ',
+    room_no:'ເລກຫ້ອງ', tenant_name:'ຊື່ຜູ້ເຊົ່າ', room_pw:'ລະຫັດຜ່ານຫ້ອງ',
+    rent_month:'ຄ່າເຊົ່າ (ກີບ/ເດືອນ)', trash_month:'ຄ່າຂີ້ເຫຍື້ອ (ກີບ/ເດືອນ)',
+    rent_baht:'ຄ່າເຊົ່າ (₭)', trash_baht:'ຄ່າຂີ້ເຫຍື້ອ (₭)',
+    elec_baht:'ຄ່າໄຟ (₭)', water_baht:'ຄ່ານ້ຳ (₭)', fine_baht:'ຄ່າປັບ (₭)',
+    has_tenant:'ມີຜູ້ເຊົ່າ', vacant:'ວ່າງ', no_tenant:'ບໍ່ມີຜູ້ເຊົ່າ',
+    confirm_del_room:'ຕ້ອງການລຶບຫ້ອງນີ້ອອກຈາກລະບົບ?',
+    confirm_del_bill:'ລຶບບິນນີ້?', no_pending:'ບໍ່ມີລາຍການລໍຖ້າ',
+    pending_count:'ລາຍການລໍຖ້າ', items_overdue:'ບິນ ຄ້າງຊຳລະ',
+    qr_scan:'ສະແກນ QR ເພື່ອຊຳລະ',
+  },
+  en: {
+    login_title:'PP rental room', login_sub:'Enter your room number and password to login',
+    room_number:'Room Number', password:'Password', login_btn:'Login',
+    wrong_pw:'Room number or password is incorrect', tenant:'Tenant', admin:'Admin',
+     system_name:'PP rental room', admin_panel:'Admin Dashboard',
+    change_pw:'Change Password', logout:'Logout',
+    tab_overview:'Overview', tab_rooms:'Rooms', tab_bills:'Bills',
+    tab_approve:'Approve', tab_history:'History',
+    monthly_bills:'Monthly Bills', no_bills:'No bills yet',
+    outstanding:'Outstanding', pending:'Pending', paid:'Paid',
+    rent:'Room Rent', electric:'Electricity', water:'Water', trash:'Trash', fine:'Fine',
+    total:'Total', pay_btn:'Pay', waiting:'Waiting for admin', paid_on:'Paid',
+    confirm_pay:'Confirm Payment', confirm:'Confirm Transferred', cancel:'Cancel',
+    bank:'Bank', account_no:'Account No.', acc_name:'Account Name',
+    status_paid:'Paid', status_unpaid:'Unpaid', status_pending:'Pending',
+    approve:'Approve', reject:'Reject', close:'Close',
+    save:'Save', delete:'Delete', edit:'Edit', add:'Add',
+    old_pw:'Old Password', new_pw:'New Password', confirm_pw:'Confirm New Password',
+    pw_changed:'Password changed successfully',
+    total_rooms:'Total Rooms', occupied:'Occupied', waiting_check:'Pending',
+    total_income:'Total Income', total_unpaid:'Outstanding', bills_paid:'Bills Paid',
+    overdue_rooms:'Overdue Rooms', no_overdue:'No overdue rooms',
+    bank_settings:'Bank Account Settings', bank_name:'Bank Name', promptpay:'Account No. / PromptPay',
+    bill_image:'Bill Image (optional)', upload_img:'Click to upload image',
+    month_year:'Month/Year', elec_baht:'Electricity (₭)', water_baht:'Water (₭)', fine_baht:'Fine (₭)',
+    issue_bill:'Issue Bill', all_bills:'All Bills', items:'items',
+    mark_paid:'Mark as Paid', confirm_mark:'Confirm room', confirm_mark2:'has paid',
+    history_title:'Payment History', no_history:'No history yet',
+    room:'Room', date:'Date Paid', amount:'Amount', tenant_col:'Tenant', month_col:'Month', status_col:'Status',
+    add_room:'Add New Room', room_list:'All Rooms',
+    room_no:'Room Number', tenant_name:'Tenant Name', room_pw:'Room Password',
+    rent_month:'Rent (₭/month)', trash_month:'Trash (₭/month)',
+    rent_baht:'Rent (₭)', trash_baht:'Trash (₭)',
+    elec_baht:'Electricity (₭)', water_baht:'Water (₭)', fine_baht:'Fine (₭)',
+    has_tenant:'Occupied', vacant:'Vacant', no_tenant:'No Tenant',
+    confirm_del_room:'Delete this room? All bill data will be lost.',
+    confirm_del_bill:'Delete this bill?', no_pending:'No pending approvals',
+    pending_count:'pending approvals', items_overdue:'bills overdue',
+    qr_scan:'Scan QR to Pay',
+  }
+};
+
+let curLang = 'th';
+function t(key){ return LANGS[curLang][key] || LANGS['th'][key] || key; }
+
+function changeLang(lang){
+  curLang = lang;
+  document.body.className = 'lang-'+lang;
+  // sync all selects
+  ['lang-select-login','lang-t','lang-a'].forEach(id=>{
+    const s=document.getElementById(id);
+    if(s) s.value=lang;
+  });
+  // update static i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key=el.getAttribute('data-i18n');
+    if(LANGS[curLang][key]) el.innerHTML=LANGS[curLang][key];
+  });
+  // re-render current page
+  const tenantVisible = !document.getElementById('pg-tenant').classList.contains('hidden');
+  const adminVisible  = !document.getElementById('pg-admin').classList.contains('hidden');
+  if(tenantVisible) renderTenant();
+  if(adminVisible)  renderAdmin(STATE.adminTab||0);
+  // update placeholder
+  el('l-room').placeholder = curLang==='en'?'Room number':curLang==='lo'?'ເລກຫ້ອງ':'หมายเลขห้อง';
+  el('l-pw').placeholder   = t('password');
+}
+
+/* ===== API CONFIG ===== */
+const API_BASE = window.location.origin; // ใช้ same origin (server.js serve ไฟล์นี้)
+
+let AUTH_TOKEN = sessionStorage.getItem('rental_token') || null;
+
+async function apiCall(method, path, body = null, isFormData = false) {
+  const opts = {
+    method,
+    headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` },
+  };
+  if (body && !isFormData) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  } else if (body && isFormData) {
+    opts.body = body; // FormData
+  }
+  const res = await fetch(API_BASE + '/api' + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw Object.assign(new Error(data.message || 'API Error'), { status: res.status });
+  return data;
+}
+
+/* ===== DATA ===== */
+let STATE = {
+  rooms:{}, bills:{},
+  bank:{name:'',account:'',holder:''},
+  history:[],curRoom:null,adminTab:0,
+};
+
+/* ===== UTILS ===== */
+const totalBill = b => b.rent+b.elec+b.water+b.trash+(b.fine||0);
+const el   = id => document.getElementById(id);
+const show = id => el(id)?.classList.remove('hidden');
+const hide = id => el(id)?.classList.add('hidden');
+const THAI_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thaiDate=()=>{const d=new Date();return`${d.getDate()} ${THAI_M[d.getMonth()]} ${d.getFullYear()+543}`;};
+
+function toast(msg,type=''){
+  const t=el('toast');t.textContent=msg;t.className='toast '+type;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function openModal(title,body,actions){
+  el('modal-title').textContent=title;el('modal-body').innerHTML=body;el('modal-actions').innerHTML=actions;
+  show('modal');
+}
+function closeModal(){hide('modal');}
+
+/* ===== AUTH ===== */
+function togglePw(){
+  const i=el('l-pw'),ic=el('eye-ic');
+  if(i.type==='password'){i.type='text';ic.className='ti ti-eye-off';}
+  else{i.type='password';ic.className='ti ti-eye';}
+}
+async function doLogin(){
+  const room=el('l-room').value.trim(),pw=el('l-pw').value.trim();
+  el('l-err').classList.remove('show');
+  if(!room||!pw){el('l-err').classList.add('show');return;}
+  const btn=document.querySelector('.btn-login');
+  btn.disabled=true;
+  try{
+    const data=await apiCall('POST','/auth/login',{room,password:pw});
+    AUTH_TOKEN=data.token;
+    sessionStorage.setItem('rental_token',AUTH_TOKEN);
+    if(data.role==='admin'){
+      await loadAdminData();
+      hide('pg-login');show('pg-admin');STATE.adminTab=0;renderAdmin(0);
+    } else {
+      STATE.curRoom=data.room;
+      const bkData=await apiCall('GET','/settings/bank');
+      STATE.bank=bkData.bank;
+      const billData=await apiCall('GET',`/bills/${data.room}`);
+      STATE.bills[data.room]=billData.bills.map(b=>({...b,id:b.id}));
+      el('t-badge').textContent=`${t('room')} ${data.room} · ${data.tenant}`;
+      hide('pg-login');show('pg-tenant');renderTenant();
+    }
+  } catch(err){
+    const span=el('l-err').querySelector('span');
+    span.textContent=err.message||t('wrong_pw');
+    el('l-err').classList.add('show');
+    el('l-pw').style.animation='none';
+    setTimeout(()=>{el('l-pw').style.animation='shake .3s';},10);
+  } finally{btn.disabled=false;}
+}
+async function loadAdminData(){
+  const [roomsData,bkData,dashData]=await Promise.all([
+    apiCall('GET','/rooms'),
+    apiCall('GET','/settings/bank'),
+    apiCall('GET','/settings/dashboard'),
+  ]);
+  // build rooms map
+  STATE.rooms={};
+  (roomsData.rooms||[]).forEach(r=>{STATE.rooms[r.room]={tenant:r.tenant,rent:r.rent,trash:r.trash,active:r.active};});
+  STATE.bank=bkData.bank;
+  // load all bills per room
+  STATE.bills={};
+  const roomNos=Object.keys(STATE.rooms);
+  await Promise.all(roomNos.map(async rn=>{
+    const bd=await apiCall('GET',`/bills/${rn}`);
+    STATE.bills[rn]=bd.bills;
+  }));
+}
+function doLogout(){
+  AUTH_TOKEN=null;sessionStorage.removeItem('rental_token');
+  STATE={rooms:{},bills:{},bank:{name:'',account:'',holder:''},history:[],curRoom:null,adminTab:0};
+  el('l-room').value='';el('l-pw').value='';
+  el('l-err').classList.remove('show');
+  hide('pg-tenant');hide('pg-admin');show('pg-login');
+}
+el('l-pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+el('l-room').addEventListener('keydown',e=>{if(e.key==='Enter')el('l-pw').focus();});
+
+/* ===== CHANGE PASSWORD ===== */
+function openChangePw(){
+  openModal(t('change_pw'),
+    `<div class="form-grid" style="gap:10px">
+       <div class="form-group full"><label>${t('room_number')}</label><input id="cp-room" placeholder="101"></div>
+       <div class="form-group full"><label>${t('old_pw')}</label><input id="cp-old" type="password"></div>
+       <div class="form-group full"><label>${t('new_pw')}</label><input id="cp-new" type="password"></div>
+       <div class="form-group full"><label>${t('confirm_pw')}</label><input id="cp-new2" type="password"></div>
+     </div>
+     <div class="err" id="cp-err" style="margin-top:8px"><i class="ti ti-alert-circle"></i> <span id="cp-err-msg"></span></div>`,
+    `<button class="btn-cancel" onclick="closeModal()">${t('cancel')}</button>
+     <button class="btn-ok" onclick="confirmChangePw()"><i class="ti ti-check"></i> ${t('change_pw')}</button>`
+  );
+}
+async function confirmChangePw(){
+  const room=el('cp-room').value.trim(),oldPw=el('cp-old').value.trim();
+  const newPw=el('cp-new').value.trim(),newPw2=el('cp-new2').value.trim();
+  const errEl=el('cp-err'),errMsg=el('cp-err-msg');
+  errEl.style.display='none';
+  if(!room||!oldPw||!newPw||!newPw2){errMsg.textContent=curLang==='en'?'Please fill all fields':curLang==='lo'?'ກະລຸນາຕື່ມຂໍ້ມູນໃຫ້ຄົບ':'กรุณากรอกข้อมูลให้ครบ';errEl.style.display='flex';return;}
+  if(newPw!==newPw2){errMsg.textContent=curLang==='en'?'Passwords do not match':curLang==='lo'?'ລະຫັດຜ່ານບໍ່ຕົງກັນ':'รหัสผ่านใหม่ไม่ตรงกัน';errEl.style.display='flex';return;}
+  if(newPw.length<4){errMsg.textContent=curLang==='en'?'Min 4 chars':curLang==='lo'?'ຢ່າງໜ້ອຍ 4 ຕົວ':'อย่างน้อย 4 ตัว';errEl.style.display='flex';return;}
+  try{
+    // ใช้ token ปัจจุบัน แต่ต้องบอกว่าเป็นห้องไหน (admin เปลี่ยนให้ห้องใดก็ได้)
+    await apiCall('POST','/auth/change-password',{oldPassword:oldPw,newPassword:newPw,confirmPassword:newPw2,targetRoom:room});
+    closeModal();toast(t('pw_changed')+' ('+t('room')+' '+room+')','success');
+  }catch(err){errMsg.textContent=err.message;errEl.style.display='flex';}
+}
+
+/* ===== TENANT ===== */
+function renderTenant(){
+  const room=STATE.curRoom,bills=STATE.bills[room]||[];
+  let unpaid=0,paid=0,pendAmt=0;
+  bills.forEach(b=>{
+    if(b.status==='unpaid')unpaid+=totalBill(b);
+    if(b.status==='paid')paid+=totalBill(b);
+    if(b.status==='pending')pendAmt+=totalBill(b);
+  });
+  let html=`
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-lbl">${t('outstanding')}</div><div class="stat-val red">₭${unpaid.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-lbl">${t('pending')}</div><div class="stat-val" style="color:var(--amber)">₭${pendAmt.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-lbl">${t('paid')}</div><div class="stat-val green">₭${paid.toLocaleString()}</div></div>
+    </div>
+    <div class="sec-title"><i class="ti ti-file-invoice"></i> ${t('monthly_bills')}</div>`;
+  if(!bills.length) html+=`<div class="notice notice-info"><i class="ti ti-info-circle"></i> ${t('no_bills')}</div>`;
+  bills.slice().reverse().forEach((b,ri)=>{
+    const idx=bills.length-1-ri,tot=totalBill(b);
+    const sbadge=b.status==='paid'
+      ?`<span class="badge b-paid"><i class="ti ti-check"></i> ${t('status_paid')}</span>`
+      :b.status==='pending'
+      ?`<span class="badge b-pending"><i class="ti ti-clock"></i> ${t('status_pending')}</span>`
+      :`<span class="badge b-unpaid"><i class="ti ti-alert-circle"></i> ${t('status_unpaid')}</span>`;
+    const btn=b.status==='unpaid'
+      ?`<button class="btn-pay" onclick="openQRModal(${idx})"><i class="ti ti-qrcode"></i> ${t('pay_btn')} ₭${tot.toLocaleString()}</button>`
+      :b.status==='pending'
+      ?`<div class="btn-pending"><i class="ti ti-clock"></i> ${t('waiting')}</div>`
+      :`<div class="btn-paid"><i class="ti ti-circle-check"></i> ${t('paid_on')} ${b.paid_at?'· '+b.paid_at:''}</div>`;
+    const slipLbl = curLang==='en'?'Transfer Slip':curLang==='lo'?'ສລິບໂອນເງິນ':'สลิปโอนเงิน';
+    const billImgHtml = b.img ? `<img src="${b.img}" class="bill-img" alt="bill image">` : '';
+    const slipHtml = b.slip
+      ? `<div style="margin-top:10px;padding:10px;background:var(--green-bg);border:1px solid #5DCAA5;border-radius:8px">
+           <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px"><i class="ti ti-receipt"></i> ${slipLbl}</div>
+           <img src="${b.slip}" class="slip-thumb" onclick="viewSlip('${idx}')" alt="slip" style="cursor:zoom-in">
+           <div style="font-size:11px;color:var(--green);margin-top:4px;text-align:center"><i class="ti ti-zoom-in"></i> ${curLang==='en'?'Click to view full':'คลิกดูเต็มจอ'}</div>
+         </div>`
+      : '';
+    html+=`
+      <div class="bill-card">
+        <div class="bill-head"><span class="bill-month">${b.month}</span>${sbadge}</div>
+        <div class="bill-rows">
+          <div class="brow"><span><i class="ti ti-home"></i> ${t('rent')}</span><span>₭${b.rent.toLocaleString()}</span></div>
+          <div class="brow"><span><i class="ti ti-bolt"></i> ${t('electric')}</span><span>₭${b.elec.toLocaleString()}</span></div>
+          <div class="brow"><span><i class="ti ti-droplet"></i> ${t('water')}</span><span>₭${b.water.toLocaleString()}</span></div>
+          <div class="brow"><span><i class="ti ti-trash"></i> ${t('trash')}</span><span>₭${b.trash.toLocaleString()}</span></div>
+          ${b.fine?`<div class="brow fine"><span><i class="ti ti-alert-triangle"></i> ${t('fine')}</span><span>₭${b.fine.toLocaleString()}</span></div>`:''}
+          <div class="btotal"><span>${t('total')}</span><span>₭${tot.toLocaleString()}</span></div>
+        </div>${billImgHtml}${slipHtml}${btn}
+      </div>`;
+  });
+  el('t-content').innerHTML=html;
+}
+
+/* QR */
+function openQRModal(idx){
+  const b=STATE.bills[STATE.curRoom][idx],tot=totalBill(b),bk=STATE.bank;
+  const qrUrl = bk.qrUrl || `https://promptpay.io/${bk.account.replace(/-/g,'')}/${tot}.png`;
+  const slipLabel = curLang==='en'?'Upload Transfer Slip':curLang==='lo'?'ອັບໂຫລດສລິບໂອນເງິນ':'อัปโหลดสลิปโอนเงิน';
+  const slipHint  = curLang==='en'?'(Required before confirming)':curLang==='lo'?'(ຕ້ອງໃສ່ກ່ອນຢືນຢັນ)':'(จำเป็นก่อนยืนยัน)';
+  openModal(`${t('confirm_pay')} · ${b.month}`,
+    `<div class="qr-box">
+       <div class="qr-bank" style="margin-bottom:8px;font-weight:600">${t('qr_scan')}</div>
+       <img src="${qrUrl}" class="qr-img" alt="QR" onerror="this.style.display='none'">
+       <div class="qr-bank"><i class="ti ti-building-bank"></i> ${bk.name}</div>
+       <div class="qr-amount">₭${tot.toLocaleString()}</div>
+       <div class="qr-name">${bk.holder} · ${bk.account}</div>
+       <div class="qr-note">
+         ${t('rent')} ₭${b.rent.toLocaleString()} + ${t('electric')} ₭${b.elec.toLocaleString()} + ${t('water')} ₭${b.water.toLocaleString()} + ${t('trash')} ₭${b.trash.toLocaleString()}${b.fine?` + ${t('fine')} ₭${b.fine.toLocaleString()}`:''}
+       </div>
+     </div>
+     <div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">
+       <label style="font-size:13px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px">
+         <i class="ti ti-receipt"></i> ${slipLabel} <span style="font-weight:400;color:var(--text3)">${slipHint}</span>
+       </label>
+       <label class="img-upload-label" for="slip-upload" id="slip-upload-label">
+         <i class="ti ti-cloud-upload"></i>
+         <span id="slip-label-text">${slipLabel}</span>
+       </label>
+       <input type="file" id="slip-upload" accept="image/*" style="display:none" onchange="previewSlip(this,${idx})">
+       <img id="slip-preview" class="img-preview" style="margin-top:8px" alt="slip">
+     </div>`,
+    `<button class="btn-cancel" onclick="closeModal()">${t('close')}</button>
+     <button class="btn-ok green" onclick="confirmPay(${idx})"><i class="ti ti-check"></i> ${t('confirm')}</button>`);
+}
+
+function previewSlip(input, idx){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const p=el('slip-preview');p.src=e.target.result;p.style.display='block';
+    const lbl=el('slip-upload-label');if(lbl){lbl.style.background='var(--green-bg)';lbl.style.borderColor='var(--green)';lbl.style.color='var(--green)';}
+    const lt=el('slip-label-text');if(lt)lt.textContent=file.name;
+    // store slip temporarily
+    STATE._pendingSlip={idx,data:e.target.result};
+  };
+  reader.readAsDataURL(file);
+}
+
+async function confirmPay(idx){
+  const slipInput=el('slip-upload');
+  const hasSlip=slipInput&&slipInput.files&&slipInput.files.length>0;
+  if(!hasSlip){
+    const msg=curLang==='en'?'Please upload transfer slip first':curLang==='lo'?'ກະລຸນາອັບໂຫລດສລິບ':'กรุณาอัปโหลดสลิปก่อน';
+    const box=document.querySelector('#modal .modal-box');
+    if(box){box.style.animation='none';setTimeout(()=>{box.style.animation='shake .3s';},10);}
+    toast(msg,'err');return;
+  }
+  const bill=STATE.bills[STATE.curRoom][idx];
+  const fd=new FormData();
+  fd.append('slip',slipInput.files[0]);
+  try{
+    await apiCall('POST',`/bills/${STATE.curRoom}/${bill.id}/pay`,fd,true);
+    bill.status='pending';
+    STATE._pendingSlip=null;
+    closeModal();renderTenant();renderAdminBadge();
+    toast(curLang==='en'?'Slip sent, waiting for admin':curLang==='lo'?'ສົ່ງສລິບແລ້ວ':'ส่งสลิปแล้ว รอแอดมิน','success');
+  } catch(err){toast(err.message,'err');}
+}
+
+/* ===== ADMIN ===== */
+function aTab(n){
+  for(let i=0;i<5;i++){hide('a-tab-'+i);el('atb-'+i).classList.remove('on');}
+  show('a-tab-'+n);el('atb-'+n).classList.add('on');
+  STATE.adminTab=n;renderAdmin(n);
+}
+function renderAdmin(n){
+  if(n===0)renderADashboard();
+  else if(n===1)renderARooms();
+  else if(n===2)renderABills();
+  else if(n===3)renderAApprove();
+  else if(n===4)renderAHistory();
+}
+function renderAdminBadge(){
+  let c=0;Object.values(STATE.bills).forEach(arr=>arr.forEach(b=>{if(b.status==='pending')c++;}));
+  const b=el('a-badge-count');
+  if(c>0){b.textContent=c;b.classList.remove('hidden');}else b.classList.add('hidden');
+}
+
+/* DASHBOARD */
+function renderADashboard(){
+  let income=0,unpaidTotal=0,pendCount=0,paidCount=0;
+  Object.values(STATE.bills).forEach(arr=>arr.forEach(b=>{
+    if(b.status==='paid'){income+=totalBill(b);paidCount++;}
+    if(b.status==='unpaid')unpaidTotal+=totalBill(b);
+    if(b.status==='pending')pendCount++;
+  }));
+  const occupied=Object.values(STATE.rooms).filter(r=>r.active&&r.tenant).length;
+  let unpaidRows=Object.entries(STATE.bills).map(([room,bills])=>{
+    const u=bills.filter(b=>b.status==='unpaid'||b.status==='pending');
+    if(!u.length)return'';
+    const r=STATE.rooms[room],amt=u.reduce((s,b)=>s+totalBill(b),0);
+    return`<div class="room-row">
+      <div><div class="room-name">${t('room')} ${room}</div><div class="room-info">${r.tenant||t('vacant')} · ${u.length} ${t('items_overdue')}</div></div>
+      <div class="btn-row"><span class="badge b-unpaid">₭${amt.toLocaleString()}</span>
+        <button class="bsm" onclick="aTab(3)"><i class="ti ti-eye"></i></button></div></div>`;
+  }).join('');
+  el('a-tab-0').innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-lbl">${t('total_rooms')}</div><div class="stat-val">${Object.keys(STATE.rooms).length}</div></div>
+      <div class="stat-card"><div class="stat-lbl">${t('occupied')}</div><div class="stat-val blue">${occupied}</div></div>
+      <div class="stat-card"><div class="stat-lbl">${t('waiting_check')}</div><div class="stat-val" style="color:var(--amber)">${pendCount}</div></div>
+      <div class="stat-card"><div class="stat-lbl">${t('total_income')}</div><div class="stat-val green" style="font-size:18px">₭${income.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-lbl">${t('total_unpaid')}</div><div class="stat-val red" style="font-size:18px">₭${unpaidTotal.toLocaleString()}</div></div>
+      <div class="stat-card"><div class="stat-lbl">${t('bills_paid')}</div><div class="stat-val">${paidCount} ${t('items')}</div></div>
+    </div>
+    <div class="sec-title"><i class="ti ti-alert-circle"></i> ${t('overdue_rooms')}</div>
+    ${unpaidRows||`<div class="notice notice-info"><i class="ti ti-check"></i> ${t('no_overdue')}</div>`}
+    <div class="sec-title" style="margin-top:1.5rem"><i class="ti ti-building-bank"></i> ${t('bank_settings')}</div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="form-group"><label>${t('bank_name')}</label><input id="bk-name" value="${STATE.bank.name}"></div>
+        <div class="form-group"><label>${t('promptpay')}</label><input id="bk-acc" value="${STATE.bank.account}"></div>
+        <div class="form-group full"><label>${t('acc_name')}</label><input id="bk-holder" value="${STATE.bank.holder}"></div>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+        <label style="font-size:13px;font-weight:600;color:var(--text2);display:block;margin-bottom:8px">
+          <i class="ti ti-qrcode"></i> รูป QR Code สำหรับโอนเงิน
+        </label>
+        ${STATE.bank.qrUrl?`<img src="${STATE.bank.qrUrl}" style="width:150px;height:150px;object-fit:contain;border-radius:10px;border:2px solid var(--blue);display:block;margin-bottom:10px" alt="QR">`:'<div style="width:150px;height:150px;border:2px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:13px;margin-bottom:10px">ยังไม่มีรูป QR</div>'}
+        <label class="img-upload-label" for="qr-upload" style="max-width:200px;cursor:pointer">
+          <i class="ti ti-cloud-upload"></i>
+          <span>${STATE.bank.qrUrl?'เปลี่ยนรูป QR':'อัปโหลดรูป QR'}</span>
+        </label>
+        <input type="file" id="qr-upload" accept="image/*" style="display:none" onchange="uploadQR(this)">
+        <div id="qr-upload-status" style="margin-top:6px;font-size:12px;color:var(--text3)"></div>
+      </div>
+      <button class="btn-add" onclick="saveBank()" style="margin-top:10px"><i class="ti ti-check"></i> ${t('save')}</button>
+    </div>`;
+  renderAdminBadge();
+}
+async function uploadQR(input){
+  if(!input.files||!input.files[0]) return;
+  const statusEl = el('qr-upload-status');
+  statusEl.textContent = 'กำลังอัปโหลด...';
+  const fd = new FormData();
+  fd.append('qrImage', input.files[0]);
+  try{
+    const data = await apiCall('POST','/settings/qr', fd, true);
+    STATE.bank.qrUrl = data.qrUrl;
+    statusEl.textContent = '';
+    toast('อัปโหลด QR สำเร็จ', 'success');
+    renderAdmin(STATE.adminTab); // refresh หน้า
+  } catch(err){
+    statusEl.textContent = err.message;
+    toast(err.message,'err');
+  }
+}
+async function saveBank(){
+  try{
+    await apiCall('PUT','/settings/bank',{
+      name:el('bk-name').value.trim(),
+      account:el('bk-acc').value.trim(),
+      holder:el('bk-holder').value.trim(),
+    });
+    STATE.bank.name=el('bk-name').value.trim();
+    STATE.bank.account=el('bk-acc').value.trim();
+    STATE.bank.holder=el('bk-holder').value.trim();
+    toast(t('save')+' '+t('bank_settings'),'success');
+  } catch(err){toast(err.message,'err');}
+}
+
+/* ROOMS */
+function renderARooms(){
+  const rows=Object.entries(STATE.rooms).map(([num,r])=>`
+    <div class="room-row">
+      <div style="flex:1">
+        <div class="room-name">${t('room')} ${num} ${r.active?'':'<span class="badge" style="background:#f0f2f7;color:#9aa0b8;font-size:10px">'+t('vacant')+'</span>'}</div>
+        <div class="room-info">${r.tenant||t('no_tenant')}</div>
+
+      </div>
+      <div class="btn-row">
+        ${r.active?`<span class="badge b-paid">${t('has_tenant')}</span>`:`<span class="badge b-unpaid">${t('vacant')}</span>`}
+        <button class="bsm warn" onclick="editRoom('${num}')"><i class="ti ti-edit"></i> ${t('edit')}</button>
+        <button class="bsm no"   onclick="deleteRoom('${num}')"><i class="ti ti-trash"></i> ${t('delete')}</button>
+      </div>
+    </div>`).join('');
+  el('a-tab-1').innerHTML=`
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="sec-title"><i class="ti ti-plus"></i> ${t('add_room')}</div>
+      <div class="form-grid">
+        <div class="form-group"><label>${t('room_no')}</label><input id="nr-num" placeholder="401"></div>
+        <div class="form-group"><label>${t('tenant_name')}</label><input id="nr-tenant"></div>
+        <div class="form-group"><label>${t('room_pw')}</label><input id="nr-pw" type="password"></div>
+
+      </div>
+      <button class="btn-add" onclick="addRoom()" style="margin-top:10px"><i class="ti ti-plus"></i> ${t('add_room')}</button>
+    </div>
+    <div class="sec-title"><i class="ti ti-list"></i> ${t('room_list')}</div>${rows}`;
+}
+async function addRoom(){
+  const num=el('nr-num').value.trim(),tenant=el('nr-tenant').value.trim();
+  const pw=el('nr-pw').value.trim(),rent=el('nr-rent')?.value||0,trash=el('nr-trash')?.value||50;
+  if(!num||!pw){toast(curLang==='en'?'Please fill required fields':curLang==='lo'?'ກະລຸນາຕື່ມຂໍ້ມູນ':'กรุณากรอกข้อมูลให้ครบ','err');return;}
+  try{
+    await apiCall('POST','/rooms',{room:num,tenant,password:pw,rent,trash});
+    STATE.rooms[num]={tenant,rent:parseInt(rent)||0,trash:parseInt(trash)||50,active:!!tenant};
+    STATE.bills[num]=[];
+    toast(t('add')+' '+t('room')+' '+num,'success');renderARooms();
+  }catch(err){toast(err.message,'err');}
+}
+function editRoom(num){
+  const r=STATE.rooms[num];
+  openModal(`${t('edit')} ${t('room')} ${num}`,
+    `<div class="form-grid" style="gap:10px">
+       <div class="form-group full"><label>${t('tenant_name')}</label><input id="er-tenant" value="${r.tenant}"></div>
+       <div class="form-group full"><label>${t('password')} (เว้นว่างถ้าไม่เปลี่ยน)</label><input id="er-pw" type="password" placeholder="••••"></div>
+       <div class="form-group">
+         <label><i class="ti ti-home" style="color:#2563eb"></i> ${t('rent_month')}</label>
+         <input id="er-rent" type="number" value="${r.rent}" style="border-left:3px solid #2563eb;font-size:15px;font-weight:600">
+       </div>
+       <div class="form-group">
+         <label><i class="ti ti-trash" style="color:#16a34a"></i> ${t('trash_month')}</label>
+         <input id="er-trash" type="number" value="${r.trash}" style="border-left:3px solid #16a34a;font-size:15px;font-weight:600">
+       </div>
+     </div>`,
+    `<button class="btn-cancel" onclick="closeModal()">${t('cancel')}</button>
+     <button class="btn-ok" onclick="saveRoom('${num}')"><i class="ti ti-check"></i> ${t('save')}</button>`);
+}
+async function saveRoom(num){
+  const tenant=el('er-tenant').value.trim(),pw=el('er-pw').value.trim();
+  const rent=parseInt(el('er-rent').value)||STATE.rooms[num].rent;
+  const trash=parseInt(el('er-trash').value)||STATE.rooms[num].trash;
+  try{
+    await apiCall('PUT',`/rooms/${num}`,{tenant,password:pw||undefined,rent,trash});
+    STATE.rooms[num].tenant=tenant;STATE.rooms[num].rent=rent;STATE.rooms[num].trash=trash;STATE.rooms[num].active=!!tenant;
+    closeModal();renderARooms();toast(t('save'),'success');
+  }catch(err){toast(err.message,'err');}
+}
+function deleteRoom(num){
+  openModal(`${t('delete')} ${t('room')} ${num}`,t('confirm_del_room'),
+    `<button class="btn-cancel" onclick="closeModal()">${t('cancel')}</button>
+     <button class="btn-ok red" onclick="confirmDeleteRoom('${num}')"><i class="ti ti-trash"></i> ${t('delete')}</button>`);
+}
+async function confirmDeleteRoom(num){
+  try{
+    await apiCall('DELETE',`/rooms/${num}`);
+    delete STATE.rooms[num];delete STATE.bills[num];
+    closeModal();renderARooms();toast(t('delete')+' '+t('room')+' '+num,'warn');
+  }catch(err){closeModal();toast(err.message,'err');}
+}
+
+/* BILLS */
+let billSelectedRoom=null;
+function renderABills(){
+  const active=Object.entries(STATE.rooms).filter(([,r])=>r.active&&r.tenant);
+  if(!billSelectedRoom||!STATE.rooms[billSelectedRoom]) billSelectedRoom=active.length?active[0][0]:null;
+  const tabs=active.map(([n])=>{
+    const bills=STATE.bills[n]||[];
+    const uc=bills.filter(b=>b.status==='unpaid').length;
+    const pc=bills.filter(b=>b.status==='pending').length;
+    const on=billSelectedRoom===n;
+    let dot='';
+    if(uc) dot=`<span style="background:var(--red);color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;margin-left:4px">${uc}</span>`;
+    else if(pc) dot=`<span style="background:var(--amber);color:#fff;font-size:10px;padding:1px 5px;border-radius:8px;margin-left:4px">${pc}</span>`;
+    return`<button onclick="selectBillRoom('${n}')"
+      style="padding:7px 14px;border-radius:9px;border:${on?'2px solid var(--blue)':'1px solid var(--border2)'};background:${on?'var(--blue-bg)':'var(--surface)'};color:${on?'var(--blue-dark)':'var(--text2)'};font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:2px">
+      ${t('room')} ${n}${dot}</button>`;
+  }).join('');
+  let roomHtml='';
+  if(!billSelectedRoom){roomHtml=`<div class="notice notice-info"><i class="ti ti-info-circle"></i> ${t('no_bills')}</div>`;}
+  else{
+    const r=STATE.rooms[billSelectedRoom],bills=STATE.bills[billSelectedRoom]||[];
+    let unpaid=0,paid=0,pending=0;
+    bills.forEach(b=>{
+      if(b.status==='unpaid')unpaid+=totalBill(b);
+      if(b.status==='paid')paid+=totalBill(b);
+      if(b.status==='pending')pending+=totalBill(b);
+    });
+    const cards=!bills.length
+      ?`<div class="notice notice-info"><i class="ti ti-info-circle"></i> ${t('no_bills')}</div>`
+      :bills.slice().reverse().map((b,ri)=>{
+        const idx=bills.length-1-ri,tot=totalBill(b);
+        const sbadge=b.status==='paid'
+          ?`<span class="badge b-paid"><i class="ti ti-check"></i> ${t('status_paid')}</span>`
+          :b.status==='pending'
+          ?`<span class="badge b-pending"><i class="ti ti-clock"></i> ${t('status_pending')}</span>`
+          :`<span class="badge b-unpaid"><i class="ti ti-alert-circle"></i> ${t('status_unpaid')}</span>`;
+        const imgHtml=b.img?`<img src="${b.img}" class="bill-img" alt="bill image">`:'';
+        const slipLbl2=curLang==='en'?'Transfer Slip':curLang==='lo'?'ສລິບໂອນເງິນ':'สลิปโอนเงิน';
+        const slipHtml2=b.slip
+          ?`<div style="margin-top:10px;padding:10px;background:var(--green-bg);border:1px solid #5DCAA5;border-radius:8px">
+               <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px"><i class="ti ti-receipt"></i> ${slipLbl2}</div>
+               <img src="${b.slip}" class="slip-thumb" onclick="viewSlipAdmin('${billSelectedRoom}',${idx})" alt="slip" style="cursor:zoom-in">
+               <div style="font-size:11px;color:var(--green);margin-top:4px;text-align:center"><i class="ti ti-zoom-in"></i> ${curLang==='en'?'Click to view full':curLang==='lo'?'ຄລິກເບິ່ງເຕັມ':'คลิกดูเต็มจอ'}</div>
+             </div>`
+          :`<div style="margin-top:8px;padding:8px 12px;background:var(--bg);border:1px dashed var(--border2);border-radius:8px;font-size:12px;color:var(--text3)"><i class="ti ti-receipt-off"></i> ${curLang==='en'?'No slip uploaded':curLang==='lo'?'ຍັງບໍ່ມີສລິບ':'ยังไม่มีสลิป'}</div>`;
+        return`<div class="bill-card">
+          <div class="bill-head"><span class="bill-month">${b.month}</span>${sbadge}</div>
+          <div class="bill-rows">
+            <div class="brow"><span><i class="ti ti-home"></i> ${t('rent')}</span><span>₭${b.rent.toLocaleString()}</span></div>
+            <div class="brow"><span><i class="ti ti-bolt"></i> ${t('electric')}</span><span>₭${b.elec.toLocaleString()}</span></div>
+            <div class="brow"><span><i class="ti ti-droplet"></i> ${t('water')}</span><span>₭${b.water.toLocaleString()}</span></div>
+            <div class="brow"><span><i class="ti ti-trash"></i> ${t('trash')}</span><span>₭${b.trash.toLocaleString()}</span></div>
+            ${b.fine?`<div class="brow fine"><span><i class="ti ti-alert-triangle"></i> ${t('fine')}</span><span>₭${b.fine.toLocaleString()}</span></div>`:''}
+            <div class="btotal"><span>${t('total')}</span><span>₭${tot.toLocaleString()}</span></div>
+          </div>${imgHtml}${slipHtml2}
+          <div style="display:flex;gap:6px;margin-top:10px">
+            ${b.status==='unpaid'?`<button class="bsm ok" style="flex:1" onclick="adminMarkPaid('${billSelectedRoom}',${idx})"><i class="ti ti-check"></i> ${t('mark_paid')}</button>`:''}
+            <button class="bsm no" onclick="deleteBill('${billSelectedRoom}',${idx})"><i class="ti ti-trash"></i> ${t('delete')}</button>
+          </div></div>`;
+      }).join('');
+    roomHtml=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:18px;font-weight:700">${t('room')} ${billSelectedRoom}</div>
+          <div style="font-size:13px;color:var(--text2)">${r.tenant} · ₭${r.rent.toLocaleString()}/${curLang==='en'?'mo':curLang==='lo'?'ເດືອນ':'เดือน'}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="text-align:center;background:var(--red-bg);border:1px solid #f09595;border-radius:9px;padding:8px 14px">
+            <div style="font-size:11px;font-weight:600;color:var(--red)">${t('outstanding')}</div>
+            <div style="font-size:16px;font-weight:700;color:var(--red)">₭${unpaid.toLocaleString()}</div>
+          </div>
+          <div style="text-align:center;background:var(--amber-bg);border:1px solid #FAC775;border-radius:9px;padding:8px 14px">
+            <div style="font-size:11px;font-weight:600;color:var(--amber)">${t('pending')}</div>
+            <div style="font-size:16px;font-weight:700;color:var(--amber)">₭${pending.toLocaleString()}</div>
+          </div>
+          <div style="text-align:center;background:var(--green-bg);border:1px solid #5DCAA5;border-radius:9px;padding:8px 14px">
+            <div style="font-size:11px;font-weight:600;color:var(--green)">${t('paid')}</div>
+            <div style="font-size:16px;font-weight:700;color:var(--green)">₭${paid.toLocaleString()}</div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.25rem">
+        <div class="sec-title" style="margin-bottom:10px"><i class="ti ti-file-plus"></i> ${t('issue_bill')} · ${t('room')} ${billSelectedRoom}</div>
+        <div class="form-grid">
+          <div class="form-group full"><label>${t('month_year')}</label><input id="nb-month" placeholder="${curLang==='en'?'e.g. January 2025':curLang==='lo'?'ເຊັ່ນ ມັງກອນ 2025':'เช่น มกราคม 2568'}"></div>
+          <div class="form-group"><label>${t('rent_baht')}</label>
+            <input id="nb-rent" type="text" inputmode="numeric" value="${numFmt(r.rent||0)}"
+              oninput="fmtInput(this);calcBill()"
+              style="background:#f0f7ff;color:#2563eb;font-weight:700;border-left:3px solid #2563eb">
+          </div>
+          <div class="form-group"><label>${t('trash_baht')}</label>
+            <input id="nb-trash" type="text" inputmode="numeric" value="${numFmt(r.trash||0)}"
+              oninput="fmtInput(this);calcBill()"
+              style="background:#f0fdf4;color:#16a34a;font-weight:700;border-left:3px solid #16a34a">
+          </div>
+          <div class="form-group"><label>${t('elec_baht')}</label>
+            <input id="nb-elec" type="text" inputmode="numeric" placeholder="0" oninput="fmtInput(this);calcBill()">
+          </div>
+          <div class="form-group"><label>${t('water_baht')}</label>
+            <input id="nb-water" type="text" inputmode="numeric" placeholder="0" oninput="fmtInput(this);calcBill()">
+          </div>
+          <div class="form-group full"><label>${t('fine_baht')}</label>
+            <input id="nb-fine" type="text" inputmode="numeric" placeholder="0" oninput="fmtInput(this);calcBill()">
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label style="font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px"><i class="ti ti-photo"></i> ${t('bill_image')}</label>
+          <label class="img-upload-label" for="nb-img-upload"><i class="ti ti-upload"></i><span>${t('upload_img')}</span></label>
+          <input type="file" id="nb-img-upload" accept="image/*" style="display:none" onchange="previewBillImg(this)">
+          <img id="nb-img-preview" class="img-preview" alt="">
+        </div>
+        <div id="nb-preview" style="margin:8px 0;padding:10px;background:var(--bg);border-radius:8px;font-size:13px;display:none"></div>
+        <button class="btn-add" onclick="addBill()" style="margin-top:10px"><i class="ti ti-file-plus"></i> ${t('issue_bill')}</button>
+      </div>
+      <div class="sec-title"><i class="ti ti-list"></i> ${t('all_bills')} (${bills.length} ${t('items')})</div>
+      ${cards}`;
+  }
+  el('a-tab-2').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem">${tabs}</div>${roomHtml}`;
+}
+function selectBillRoom(num){billSelectedRoom=num;renderABills();}
+
+/* ===== NUMBER FORMAT HELPERS ===== */
+function numFmt(n){ return Number(n||0).toLocaleString('en-US'); }
+function numParse(s){ return parseInt((s||'0').replace(/,/g,''))||0; }
+function fmtInput(inp){
+  const pos = inp.selectionStart;
+  const raw = inp.value.replace(/,/g,'').replace(/[^0-9]/g,'');
+  const formatted = raw ? parseInt(raw).toLocaleString('en-US') : '';
+  inp.value = formatted;
+  // คืน cursor position
+  try{ inp.setSelectionRange(pos, pos); }catch(e){}
+}
+function previewBillImg(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{const p=el('nb-img-preview');p.src=e.target.result;p.style.display='block';};
+  reader.readAsDataURL(file);
+}
+function calcBill(){
+  if(!billSelectedRoom||!STATE.rooms[billSelectedRoom])return;
+  const ra=numParse(el('nb-rent')?.value);
+  const ta=numParse(el('nb-trash')?.value);
+  const ea=numParse(el('nb-elec')?.value);
+  const wa=numParse(el('nb-water')?.value);
+  const fa=numParse(el('nb-fine')?.value);
+  const tot=ra+ta+ea+wa+fa;
+  const p=el('nb-preview');
+  if(p&&(ra||ea||wa)){
+    p.style.display='block';
+    p.innerHTML=`${t('rent')} ₭${ra.toLocaleString()} + ${t('electric')} ₭${ea.toLocaleString()} + ${t('water')} ₭${wa.toLocaleString()} + ${t('trash')} ₭${ta.toLocaleString()}${fa?` + ${t('fine')} ₭${fa.toLocaleString()}`:''} = <strong style="color:var(--blue)">₭${tot.toLocaleString()}</strong>`;
+  }
+}
+async function addBill(){
+  if(!billSelectedRoom){toast(curLang==='en'?'Select a room first':'กรุณาเลือกห้อง','err');return;}
+  const month=el('nb-month').value.trim();
+  if(!month){toast(curLang==='en'?'Please enter month/year':curLang==='lo'?'ກະລຸນາໃສ່ເດືອນ/ປີ':'กรุณาใส่เดือน/ปี','err');return;}
+  // บันทึกค่าเช่า+ขยะที่แก้ไขกลับเข้า STATE ก่อน render ใหม่ (ไม่รีเซ็ต)
+  const rentVal  = numParse(el('nb-rent').value);
+  const trashVal = numParse(el('nb-trash').value);
+  if(STATE.rooms[billSelectedRoom]){
+    STATE.rooms[billSelectedRoom].rent  = rentVal;
+    STATE.rooms[billSelectedRoom].trash = trashVal;
+  }
+  const fd=new FormData();
+  fd.append('month',month);
+  fd.append('elec', numParse(el('nb-elec').value));
+  fd.append('water', numParse(el('nb-water').value));
+  fd.append('fine', numParse(el('nb-fine').value));
+  const imgFile=el('nb-img-upload')?.files?.[0];
+  if(imgFile)fd.append('billImage',imgFile);
+  try{
+    const data=await apiCall('POST',`/bills/${billSelectedRoom}`,fd,true);
+    STATE.bills[billSelectedRoom]=STATE.bills[billSelectedRoom]||[];
+    STATE.bills[billSelectedRoom].push(data.bill);
+    toast(t('issue_bill')+' '+month,'success');renderABills();
+  }catch(err){toast(err.message,'err');}
+}
+function adminMarkPaid(room,idx){
+  openModal(t('mark_paid'),`${t('confirm_mark')} ${room} ${t('confirm_mark2')} (${STATE.bills[room][idx].month})?`,
+    `<button class="btn-cancel" onclick="closeModal()">${t('cancel')}</button>
+     <button class="btn-ok green" onclick="adminConfirmPay('${room}',${idx})"><i class="ti ti-check"></i> ${t('confirm')}</button>`);
+}
+async function adminConfirmPay(room,idx){
+  const bill=STATE.bills[room][idx];
+  try{
+    const data=await apiCall('POST',`/bills/${room}/${bill.id}/mark-paid`);
+    bill.status='paid';bill.paid_at=data.paid_at;
+    closeModal();renderABills();toast(t('mark_paid'),'success');
+  }catch(err){closeModal();toast(err.message,'err');}
+}
+function deleteBill(room,idx){
+  openModal(t('delete'),t('confirm_del_bill'),
+    `<button class="btn-cancel" onclick="closeModal()">${t('cancel')}</button>
+     <button class="btn-ok red" onclick="confirmDeleteBill('${room}',${idx})"><i class="ti ti-trash"></i> ${t('delete')}</button>`);
+}
+async function confirmDeleteBill(room,idx){
+  const bill=STATE.bills[room][idx];
+  try{
+    await apiCall('DELETE',`/bills/${room}/${bill.id}`);
+    STATE.bills[room].splice(idx,1);closeModal();renderABills();toast(t('delete'),'warn');
+  }catch(err){closeModal();toast(err.message,'err');}
+}
+
+/* APPROVE */
+function renderAApprove(){
+  renderAdminBadge();
+  const pending=[];
+  Object.entries(STATE.bills).forEach(([room,bills])=>bills.forEach((b,i)=>{if(b.status==='pending')pending.push({room,i,b});}));
+  let html='';
+  if(!pending.length){html=`<div class="notice notice-info"><i class="ti ti-check"></i> ${t('no_pending')}</div>`;}
+  else{
+    html+=`<div class="notice notice-warn"><i class="ti ti-alert-circle"></i> ${pending.length} ${t('pending_count')}</div>`;
+    pending.forEach(({room,i,b})=>{
+      const tot=totalBill(b);
+      html+=`<div class="bill-card">
+        <div class="bill-head">
+          <div><div class="bill-month">${t('room')} ${room} · ${b.month}</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:2px">${STATE.rooms[room]?.tenant||''}</div></div>
+          <span class="badge b-pending"><i class="ti ti-clock"></i> ${t('status_pending')}</span>
+        </div>
+        <div class="bill-rows">
+          <div class="brow"><span>${t('rent')}</span><span>₭${b.rent.toLocaleString()}</span></div>
+          <div class="brow"><span>${t('electric')}</span><span>₭${b.elec.toLocaleString()}</span></div>
+          <div class="brow"><span>${t('water')}</span><span>₭${b.water.toLocaleString()}</span></div>
+          <div class="brow"><span>${t('trash')}</span><span>₭${b.trash.toLocaleString()}</span></div>
+          ${b.fine?`<div class="brow fine"><span>${t('fine')}</span><span>₭${b.fine.toLocaleString()}</span></div>`:''}
+          <div class="btotal"><span>${t('total')}</span><span>₭${tot.toLocaleString()}</span></div>
+        </div>
+        ${b.slip
+          ?`<div style="margin-top:10px;padding:10px;background:var(--green-bg);border:1px solid #5DCAA5;border-radius:8px">
+               <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px"><i class="ti ti-receipt"></i> ${curLang==='en'?'Transfer Slip':curLang==='lo'?'ສລິບໂອນເງິນ':'สลิปโอนเงิน'}</div>
+               <img src="${b.slip}" class="slip-thumb" onclick="viewSlipAdmin('${room}',${i})" alt="slip" style="cursor:zoom-in">
+               <div style="font-size:11px;color:var(--green);margin-top:4px;text-align:center"><i class="ti ti-zoom-in"></i> ${curLang==='en'?'Click to enlarge':curLang==='lo'?'ຄລິກຂະຫຍາຍ':'คลิกดูเต็มจอ'}</div>
+             </div>`
+          :`<div style="margin-top:8px;padding:8px 12px;background:var(--amber-bg);border:1px dashed #EF9F27;border-radius:8px;font-size:12px;color:var(--amber)"><i class="ti ti-alert-triangle"></i> ${curLang==='en'?'No slip attached':curLang==='lo'?'ຍັງບໍ່ມີສລິບ':'ไม่มีสลิปแนบมา'}</div>`}
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-pay" style="flex:1;background:var(--green)" onclick="approveBill('${room}',${i})"><i class="ti ti-check"></i> ${t('approve')}</button>
+          <button class="btn-pay" style="flex:1;background:var(--red)"   onclick="rejectBill('${room}',${i})"><i class="ti ti-x"></i> ${t('reject')}</button>
+        </div></div>`;
+    });
+  }
+  el('a-tab-3').innerHTML=html;
+}
+async function approveBill(room,idx){
+  const bill=STATE.bills[room][idx];
+  try{
+    const data=await apiCall('POST',`/bills/${room}/${bill.id}/approve`);
+    bill.status='paid';bill.paid_at=data.paid_at;
+    renderAApprove();toast(t('approve')+' '+t('room')+' '+room,'success');
+  }catch(err){toast(err.message,'err');}
+}
+async function rejectBill(room,idx){
+  const bill=STATE.bills[room][idx];
+  try{
+    await apiCall('POST',`/bills/${room}/${bill.id}/reject`);
+    bill.status='unpaid';bill.slip='';
+    renderAApprove();toast(t('reject')+' '+t('room')+' '+room,'warn');
+  }catch(err){toast(err.message,'err');}
+}
+
+async function renderAHistory(){
+  el('a-tab-4').innerHTML=`<div class="notice notice-info"><i class="ti ti-loader"></i> กำลังโหลด...</div>`;
+  try{
+    const data=await apiCall('GET','/settings/history');
+    const allPaid=data.history||[];
+    let html=`<div class="sec-title"><i class="ti ti-history"></i> ${t('history_title')}</div>`;
+    if(!allPaid.length){html+=`<div class="notice notice-info"><i class="ti ti-info-circle"></i> ${t('no_history')}</div>`;}
+    else{
+      const rows=allPaid.map(({room,tenant,month,total,paid_at})=>`
+        <tr>
+          <td><strong>${t('room')} ${room}</strong></td>
+          <td>${tenant||''}</td>
+          <td>${month}</td>
+          <td><strong style="color:var(--green)">₭${total.toLocaleString()}</strong></td>
+          <td>${paid_at||'-'}</td>
+          <td><span class="badge b-paid">${t('status_paid')}</span></td>
+        </tr>`).join('');
+      html+=`<div class="tbl-wrap"><table class="history-table">
+        <thead><tr>
+          <th>${t('room')}</th><th>${t('tenant_col')}</th><th>${t('month_col')}</th>
+          <th>${t('amount')}</th><th>${t('date')}</th><th>${t('status_col')}</th>
+        </tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    el('a-tab-4').innerHTML=html;
+  }catch(err){el('a-tab-4').innerHTML=`<div class="notice notice-warn"><i class="ti ti-alert-circle"></i> ${err.message}</div>`;}
+}
+
+/* VIEW SLIP FULLSCREEN */
+function viewSlip(idx){
+  const b=STATE.bills[STATE.curRoom][parseInt(idx)];
+  if(!b||!b.slip)return;
+  _openSlipViewer(b.slip, b.month);
+}
+function viewSlipAdmin(room,idx){
+  const b=STATE.bills[room][parseInt(idx)];
+  if(!b||!b.slip)return;
+  _openSlipViewer(b.slip, `${t('room')} ${room} · ${b.month}`);
+}
+function _openSlipViewer(src, caption){
+  const slipLbl=curLang==='en'?'Transfer Slip':curLang==='lo'?'ສລິບໂອນເງິນ':'สลิปโอนเงิน';
+  openModal(slipLbl+' — '+caption,
+    `<div style="text-align:center">
+       <img src="${src}" style="max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--border);cursor:pointer" onclick="window.open('${src}','_blank')" alt="slip" title="${curLang==='en'?'Click to open in new tab':'คลิกเพื่อเปิดในแท็บใหม่'}">
+       <div style="font-size:11px;color:var(--text3);margin-top:8px"><i class="ti ti-external-link"></i> ${curLang==='en'?'Click image to open full size':curLang==='lo'?'ຄລິກຮູບເພື່ອເບິ່ງເຕັມ':'คลิกรูปเพื่อดูขนาดเต็ม'}</div>
+     </div>`,
+    `<button class="btn-ok" onclick="closeModal()"><i class="ti ti-x"></i> ${t('close')}</button>`
+  );
+}
+
+/* INIT */
+renderAdminBadge();
+changeLang('th');
+</script>
+</body>
+</html>
